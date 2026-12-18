@@ -118,7 +118,7 @@ def getPossiblePath( initialGuess, patchSet, verbose ):
         return possiblePath
 
 
-def doOneBugReport( bugDict, verbose ):
+def doOneBugReport( bugDict, verbose, backend="patch-ng" ):
 
     bug_id = None
     product = None
@@ -192,6 +192,33 @@ def doOneBugReport( bugDict, verbose ):
     if localRepo == None:
         print( 'there is no repository for Product ' + str( product ) + '\n' )
         return False
+
+    if backend == "git":
+        import gitBackend
+        try:
+            attachments = getAttachmentsFromBugzilla.getAttachmentsFromBugzilla(
+                bug_id, attVerbose, raw=True )
+        except Exception as exception:
+            print( 'fetch failed: ' + str( exception ) + '\n' )
+            return False
+        if not attachments:
+            print( 'doOneBugReport: no valid patches were found.' )
+            return False
+        attachmentId, rawPatch = attachments[0]
+        print( 'attachment_id: ' + str( attachmentId ) )
+        result = gitBackend.check_patch( localRepo, rawPatch, summary, product )
+        print( 'git backend: HEAD=' + (result.head or 'unknown') +
+               ' strip=' + str(result.strip) + ' directory=' + (result.directory or '.') )
+        if result.detail:
+            print( result.detail )
+        if result.verdict == 'applies':
+            print( 'doOneBugReport: patch applied. (git check only; tree unchanged)' )
+        elif result.verdict == 'does-not-apply':
+            print( 'doOneBugReport: patch did not apply.' )
+        else:
+            print( 'doOneBugReport: git backend error.' )
+            return False
+        return True
 
     patchSets = None
     try:
@@ -270,6 +297,8 @@ def doOneBugReport( bugDict, verbose ):
     if ( patchSet == None or len( patchSet ) == 0 ):
         print( 'doOneBugReport: no valid patches were found.' )
         return False
+
+    print( 'attachment_id: ' + str( getattr(patchSet, "attachment_id", None) ) )
 
     try:
         # TODO this code does not throw Exceptions, it just logs!

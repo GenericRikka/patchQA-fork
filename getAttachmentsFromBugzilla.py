@@ -20,19 +20,16 @@ import logging.config
 import requests
 import sys
 
-# 20250205: using py-patch_ng as upstream instead of our own code
-import patch_ng
-from patch_ng import Patch
-from patch_ng import PatchSet
-from patch_ng import fromfile, fromstring
-
 logging.config.fileConfig( 'patchQA.logging.conf' )
 logger = logging.getLogger( 'patch_ng' )
 
 import localConfiguration
 import globalConfiguration
 
-def getAttachmentsFromBugzillaInner( bug_id, verbose ):
+def getAttachmentsFromBugzillaInner( bug_id, verbose, raw=False ):
+
+    if not raw:
+        from patch_ng import fromstring
 
     if ( bug_id == None or not str( bug_id ).isnumeric() ):
         raise ValueError( "getAttachmentsFromBugzilla: parameter bug_id must be numeric" )
@@ -145,6 +142,9 @@ def getAttachmentsFromBugzillaInner( bug_id, verbose ):
 
             # now evaluate the payload
             decodedPatch = base64.b64decode( attachmentDict[ globalConfiguration.REST_LEVEL3_KEY_DATA ] )
+            if raw:
+                returnableList.append( (attachmentDict.get('id'), decodedPatch) )
+                break
             decodedPatchString = str( decodedPatch, encoding='utf-8' )
             if ( verbose ):
                 print ('decodedPatchString:\n' + decodedPatchString + '\n\n')
@@ -161,6 +161,7 @@ def getAttachmentsFromBugzillaInner( bug_id, verbose ):
                 if ( verbose ):
                     print( 'patchSet = ' + str( patchSet ) + '\n' )
 
+            patchSet.attachment_id = attachmentDict.get('id')
             returnableList.append ( patchSet )
 
         except StopIteration:
@@ -174,10 +175,10 @@ def getAttachmentsFromBugzillaInner( bug_id, verbose ):
     return returnableList
 
 
-def getAttachmentsFromBugzilla( bug_id, verbose ):
+def getAttachmentsFromBugzilla( bug_id, verbose, raw=False ):
 
     try:
-        return getAttachmentsFromBugzillaInner( bug_id, verbose )
+        return getAttachmentsFromBugzillaInner( bug_id, verbose, raw=raw )
     except Exception as exception:
         raise Exception( 'at getAttachmentsFromBugzilla: ' + str( exception ) + '\n' )
 

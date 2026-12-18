@@ -10,6 +10,9 @@ This code relies on upstream code from the following git repository:
 which has an MIT license.  It is available in the FreeBSD ports tree
 as devel/py-patch-ng.
 
+An experimental, non-mutating Git backend is available via
+patchQA.py --backend git.  See docs/git-backend.md for details.
+
 Known problems as of 20250309:
 
  - PRs with multiple attachments only handle the first attachment.

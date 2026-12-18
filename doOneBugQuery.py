@@ -23,7 +23,7 @@ import getMetadataFromBugzilla
 gmfbVerbose = False
 dobrVerbose = True
 
-def doOneBugQuery( bugQuery, verbose ):
+def doOneBugQuery( bugQuery, verbose, backend="patch-ng" ):
 
     bugsDict = None
     try:
@@ -42,7 +42,7 @@ def doOneBugQuery( bugQuery, verbose ):
             for bugDict in bugsDict:
                 if ( verbose ):
                     print( 'bugDict: ' + str( bugDict ) )
-                doOneBugReport.doOneBugReport( bugDict, dobrVerbose )
+                doOneBugReport.doOneBugReport( bugDict, dobrVerbose, backend=backend )
             return True
 
     except Exception as exception:

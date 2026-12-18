@@ -28,6 +28,8 @@ parser.add_argument('bugParms', metavar='bugParms', type=str, nargs=1,
                     help='PR number or REST query')
 parser.add_argument('--verbose', action='store_true',
                     help='set verbose mode for metadata')
+parser.add_argument('--backend', choices=('patch-ng', 'git'), default='patch-ng',
+                    help='patch-ng (legacy apply) or git (check committed HEAD without changes)')
 args = parser.parse_args()
 bugParms = str(args.bugParms[0])
 
@@ -48,7 +50,7 @@ bugParms = str(args.bugParms[0])
 print( parser.prog + ': running Bugzilla query for bugParms = ' + bugParms )
 
 try:
-    result = doOneBugQuery.doOneBugQuery( bugParms, verbose=args.verbose )
+    result = doOneBugQuery.doOneBugQuery( bugParms, verbose=args.verbose, backend=args.backend )
     if ( result == True ):
         print( parser.prog + ': finished.' )
     else:
